@@ -28,7 +28,7 @@ namespace FileConverter.ViewModels
     /// </summary>
     public class HelpViewModel : ViewModelBase
     {
-        private RelayCommand quitCommand;
+        private RelayCommand<CancelEventArgs> closeCommand;
 
         /// <summary>
         /// Initializes a new instance of the HelpViewModel class.
@@ -44,17 +44,23 @@ namespace FileConverter.ViewModels
             }
         }
 
-        public ICommand QuitCommand
+        public ICommand CloseCommand
         {
             get
             {
-                if (this.quitCommand == null)
+                if (this.closeCommand == null)
                 {
-                    this.quitCommand = new RelayCommand(() => System.Windows.Application.Current.Shutdown());
+                    this.closeCommand = new RelayCommand<CancelEventArgs>(this.Close);
                 }
 
-                return this.quitCommand;
+                return this.closeCommand;
             }
+        }
+
+        private void Close(CancelEventArgs args)
+        {
+            INavigationService navigationService = SimpleIoc.Default.GetInstance<INavigationService>();
+            navigationService.Close(Pages.Help, args != null);
         }
     }
 }
